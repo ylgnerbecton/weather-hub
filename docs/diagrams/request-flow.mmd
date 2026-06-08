@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  participant U as User
+  participant W as Web (TanStack Query)
+  participant B as BFF (Express)
+  participant C as TTL cache
+  participant O as OpenWeather
+
+  U->>W: type "Chicago" (debounced 300ms)
+  W->>B: GET /api/locations?query=Chicago
+  B->>C: lookup geocode:chicago
+  alt cache miss
+    B->>O: GET /geo/1.0/direct
+    O-->>B: candidates
+    B->>C: store
+  end
+  B-->>W: { items: [...] } normalized
+  U->>W: select a city
+  W->>B: GET /api/weather?lat&lon&units
+  par current and forecast (cached)
+    B->>O: GET /data/2.5/weather
+  and
+    B->>O: GET /data/2.5/forecast
+  end
+  O-->>B: raw payloads
+  B->>B: normalize + aggregate 3-hour entries into 5 days
+  B-->>W: WeatherReport
+  W-->>U: current weather + 5-day forecast

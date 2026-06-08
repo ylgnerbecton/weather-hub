@@ -1,0 +1,27 @@
+flowchart TB
+  user["User (browser)"]:::actor
+  ow["OpenWeather APIs<br/>Geocoding, Current, 5-day/3-hour"]:::ext
+  fe["WeatherHub Web<br/>React + TypeScript + Vite + MUI + TanStack Query"]:::fe
+
+  subgraph be["WeatherHub BFF (Node.js + Express + TypeScript)"]
+    direction TB
+    routes["routes (thin handlers)<br/>health, locations, weather, forecast/hourly"]:::mod
+    services["services<br/>location, weather: normalize + aggregate + paginate"]:::mod
+    client["clients<br/>OpenWeather HTTP: timeout, key protection, error mapping"]:::mod
+    cache[("TTL cache<br/>in-memory, process-local")]:::db
+    contracts["contracts<br/>Zod request and response, OpenAPI source"]:::mod
+  end
+
+  user --> fe
+  fe -->|"REST /api/*"| routes
+  routes --> services
+  services --> client
+  services -. "getOrSet" .- cache
+  client -->|"HTTPS (key stays server-side)"| ow
+  routes -. "validate" .- contracts
+
+  classDef actor fill:#e8eef9,stroke:#5b7bb4,color:#1a2a44;
+  classDef fe fill:#eafbea,stroke:#5aa55a,color:#1f3d1f;
+  classDef mod fill:#ffffff,stroke:#1f6feb,color:#0b2e63;
+  classDef db fill:#f3e8ff,stroke:#8a5cd1,color:#3d1f63;
+  classDef ext fill:#fff4e6,stroke:#d18a3c,color:#5c3b14;

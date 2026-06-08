@@ -1,0 +1,13 @@
+flowchart TB
+  input["~40 entries at 3-hour steps<br/>(OpenWeather 5-day/3-hour forecast)"]:::ext
+  group["Group by local date<br/>timezone offset applied before bucketing"]:::mod
+  reduce["Per day, over all entries:<br/>minTemp, maxTemp (rounded)"]:::mod
+  rep["Representative condition:<br/>entry closest to 12:00 local<br/>tie -> earliest entry"]:::mod
+  label["Label: Today for the current local day,<br/>otherwise the weekday name"]:::mod
+  output["Exactly 5 daily cards<br/>date, weekday, L, H, condition, icon"]:::fe
+
+  input --> group --> reduce --> rep --> label --> output
+
+  classDef fe fill:#eafbea,stroke:#5aa55a,color:#1f3d1f;
+  classDef mod fill:#ffffff,stroke:#1f6feb,color:#0b2e63;
+  classDef ext fill:#fff4e6,stroke:#d18a3c,color:#5c3b14;

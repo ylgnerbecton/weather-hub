@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+apps/*/dist/
+*.tsbuildinfo
+
+# Test output
+coverage/
+apps/*/coverage/
+
+# Environment
+.env
+.env.local
+*.local
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local tooling
+.claude/
+
+# Assessment brief (kept local, not republished)
+INSTRUCTIONS.md
+PROJECT.md

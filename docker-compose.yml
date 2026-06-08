@@ -1,0 +1,25 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY}
+      PORT: 3001
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:5173}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-600}
+      OPENWEATHER_TIMEOUT_MS: ${OPENWEATHER_TIMEOUT_MS:-5000}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - '${API_HOST_PORT:-3001}:3001'
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3001}
+    depends_on:
+      - api
+    ports:
+      - '${WEB_HOST_PORT:-5173}:80'

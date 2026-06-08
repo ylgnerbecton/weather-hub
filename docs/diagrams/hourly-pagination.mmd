@@ -1,0 +1,15 @@
+sequenceDiagram
+  autonumber
+  participant W as Web (useInfiniteQuery)
+  participant B as BFF
+  participant O as OpenWeather
+
+  W->>B: GET /api/forecast/hourly?lat&lon&limit=8
+  B->>O: 5-day/3-hour forecast (served from TTL cache when warm)
+  O-->>B: 40 entries, ascending by time
+  B->>B: keyset slice by dt, take limit, peek one extra for hasMore
+  B-->>W: { items[8], nextCursor, hasMore: true, timezoneOffset }
+  Note over W: user clicks "Load more hours"
+  W->>B: GET /api/forecast/hourly?...&cursor=<base64url(dt)>
+  B-->>W: { items[8], nextCursor, hasMore }
+  Note over W,B: repeat until hasMore = false (nextCursor = null)
